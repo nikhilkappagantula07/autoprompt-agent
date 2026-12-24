@@ -1,0 +1,70 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  *{box-sizing:border-box}
+  body{width:380px;margin:0;padding:12px;background:#14161a;color:#e8e8ea;font:13px system-ui,sans-serif}
+  h1{font-size:14px;margin:0;display:flex;align-items:center;gap:8px}
+  .pill{font-size:11px;padding:2px 8px;border-radius:999px;background:#2b3140;color:#cfd5e2}
+  .pill.on{background:#1f7a4d;color:#fff}.pill.err{background:#7a2a2a;color:#fff}
+  .sub{color:#8a8f98;font-size:11px;margin:4px 0 8px}
+  #status{background:#1b1e24;border:1px solid #2a2e37;border-radius:8px;padding:8px;margin-bottom:8px;line-height:1.4}
+  #noconn{display:none;background:#4a3a12;border:1px solid #8a6d1f;border-radius:8px;padding:8px;margin-bottom:8px}
+  label{display:block;margin:9px 0 4px;color:#a8adb7;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+  select,textarea,input[type=number],input[type=text]{width:100%;background:#1d2026;color:#eee;border:1px solid #343944;border-radius:8px;padding:7px;font:inherit}
+  textarea{height:96px;resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:12px}
+  .row{display:flex;gap:8px}.row>div{flex:1}
+  .chk{display:flex;gap:6px;align-items:center;margin:6px 0;text-transform:none;letter-spacing:0;font-size:12px;color:#cfd5e2}
+  .chk input{margin:0}
+  button{background:#2b3140;color:#eee;border:1px solid #3b4254;border-radius:8px;padding:7px 10px;font:inherit;cursor:pointer}
+  button:hover{background:#353d50}button.primary{background:#1f7a4d;border-color:#2a9d66}button.warn{background:#7a2a2a;border-color:#a04040}
+  .btns{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+  details{margin-top:10px;border-top:1px solid #2a2e37;padding-top:8px}summary{cursor:pointer;color:#a8adb7}
+  #log{background:#0e1013;border-radius:6px;padding:6px;height:150px;overflow:auto;font:11px ui-monospace,Consolas,monospace;white-space:pre-wrap;color:#9fd6b0}
+  .sig{font:11px ui-monospace,Consolas,monospace;color:#c9cfdb;line-height:1.5;margin:6px 0}
+  .hint{color:#8a8f98;font-size:11px;margin-top:4px}
+</style></head>
+<body>
+  <h1>AutoPrompt Agent <span class="pill" id="state">...</span></h1>
+  <div class="sub">Tab: <span id="site">...</span></div>
+  <div id="noconn">This tab isn't connected yet. <button id="reload">Reload tab</button></div>
+  <div id="status">...</div>
+
+  <label>Preset</label>
+  <select id="preset"></select>
+
+  <label>Prompt(s), edit any time. Separate several with a line containing <b>---</b></label>
+  <textarea id="prompts" placeholder="@work"></textarea>
+
+  <div class="row">
+    <div><label>Mode</label>
+      <select id="mode"><option value="cycle">Cycle through prompts</option><option value="sequence">Each once, then stop</option><option value="repeatlast">Each once, repeat last</option></select></div>
+    <div><label>Max rounds</label><input type="number" id="max" min="1" max="500"></div>
+    <div><label>Delay (s)</label><input type="number" id="delay" min="1" max="300"></div>
+  </div>
+  <label>Stop when the AI's reply contains (optional)</label>
+  <input type="text" id="stopPhrase" placeholder="e.g. ALL DONE">
+  <div class="chk"><input type="checkbox" id="stopOnError"><span>Stop on rate-limit / error messages</span></div>
+  <div class="chk"><input type="checkbox" id="kick"><span>On Start: send the first prompt now if the AI is idle</span></div>
+
+  <div class="btns">
+    <button class="primary" id="start">Start</button>
+    <button class="warn" id="pause">Pause</button>
+    <button id="now">Send now</button>
+    <button id="reset">Reset count</button>
+    <button id="save">Save preset</button>
+  </div>
+  <div class="hint">Changes to prompts/options apply instantly, even while running.</div>
+
+  <details id="diag"><summary>Diagnose / Teach</summary>
+    <div class="sig" id="sig"></div>
+    <div class="row">
+      <div><select id="teachKind"><option value="stop">Stop button</option><option value="send">Send button</option><option value="input">Input box</option></select></div>
+      <div><button id="teach" style="width:100%">Teach: click it on the page</button></div>
+    </div>
+    <div class="hint">If auto-detect fails: start a long reply, press Teach, click the Stop square. Then it learns it for this site.</div>
+    <div class="btns"><button id="report">Copy debug report</button><button id="forget">Forget taught selectors</button></div>
+    <textarea id="reportBox" style="display:none;height:90px;margin-top:6px"></textarea>
+    <label>Live log</label><div id="log"></div>
+  </details>
+<script src="popup.js"></script>
+</body></html>
